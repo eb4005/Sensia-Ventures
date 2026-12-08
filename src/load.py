@@ -241,7 +241,10 @@ def build(data_dir: Path | str = RAW_DIR, files: dict | None = None) -> Dataset:
 
 # ---------------- Snapshots (for "what changed" after a refresh) ----------------
 def save_snapshot(ds: Dataset, label: str | None = None) -> str:
-    """Persist a dataset; returns snapshot id. Same source files -> same id (no duplicate)."""
+    """Persist a dataset; returns snapshot id. Same source files -> same id (no duplicate).
+    Data loaded from outside data/raw (a per-session upload) is not written to shared disk."""
+    if not all(Path(f).resolve().is_relative_to(ROOT.resolve()) for f in ds.meta["files"].values()):
+        return f"session_{ds.meta['source_hash']}"
     SNAP_DIR.mkdir(parents=True, exist_ok=True)
     existing = [p for p in SNAP_DIR.iterdir() if p.is_dir() and p.name.endswith(ds.meta["source_hash"])]
     if existing:

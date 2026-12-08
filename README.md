@@ -24,6 +24,14 @@ python -m src.cli                 # terminal version of the assistant (/refresh,
 python -m pytest -q               # metric-rule tests
 ```
 
+## Deploy (Streamlit Community Cloud)
+
+1. At share.streamlit.io choose **Create app**, then pick this repo, branch `main` and main file `app.py`. Under *Advanced settings*, choose Python 3.12.
+2. In *Secrets*, add `GROQ_API_KEY = "gsk_..."`.
+3. The workbooks are not in the repo. On first open, the app shows an upload screen for the three files.
+   - Uploads are kept in a temporary folder private to that browser session.
+   - They are never written to the shared app disk, and other visitors cannot see them.
+
 ## Refreshing data (demo workflow)
 
 Either **upload** the replacement workbook(s) under *Sidebar → Refresh from replacement workbook → Load uploads*, or **overwrite** the file in `data/raw/` and click *Reload data/raw*.

@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -119,9 +121,12 @@ if "store" not in st.session_state and not _have_data():
                 unsafe_allow_html=True)
     ups = {k: st.file_uploader(FILES[k], type="xlsx", key=f"init_{k}") for k in FILES}
     if st.button("Load workbooks", type="primary", disabled=not all(ups.values())):
-        RAW_DIR.mkdir(parents=True, exist_ok=True)
+        # private to this browser session: a temp folder, never the shared data/raw
+        sess_dir = Path(tempfile.mkdtemp(prefix="campaign_"))
         for k, u in ups.items():
-            (RAW_DIR / FILES[k]).write_bytes(u.getvalue())
+            (sess_dir / FILES[k]).write_bytes(u.getvalue())
+        st.session_state.store = DataStore(sess_dir)
+        st.session_state.chat, st.session_state.assistant = [], None
         st.rerun()
     st.stop()
 

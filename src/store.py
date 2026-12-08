@@ -31,7 +31,9 @@ class DataStore:
         """
         files = {}
         if replacements:
-            d = INCOMING / datetime.now().strftime("%Y%m%d-%H%M%S")
+            # session uploads stay next to the session's data; local runs archive under data/incoming
+            base = INCOMING if self.data_dir.resolve() == RAW_DIR.resolve() else self.data_dir / "incoming"
+            d = base / datetime.now().strftime("%Y%m%d-%H%M%S")
             d.mkdir(parents=True, exist_ok=True)
             for k, b in replacements.items():
                 p = d / FILES[k]
