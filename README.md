@@ -1,5 +1,7 @@
 # Direct-mail campaign decision dashboard + AI assistant
 
+Full documentation covering architecture, metric definitions, data checks, findings and limitations is in **[DOCUMENTATION.md](DOCUMENTATION.md)**.
+
 One Streamlit app with three tabs:
 
 - **Dashboard**: volume mailed, actual Net P/L and Net P/L per 1,000 mailed; month comparison; segment and list-source performance; order-channel view; brand/category filters; and scale/pause/evidence actions with both rate and volume.
