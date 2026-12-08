@@ -21,11 +21,23 @@ from src.store import DataStore
 
 load_dotenv()
 st.set_page_config(page_title="Campaign Decisions", page_icon="📬", layout="wide")
-try:  # Streamlit Cloud: key comes from the app's Secrets instead of .env
-    if not os.getenv("GROQ_API_KEY") and "GROQ_API_KEY" in st.secrets:
-        os.environ["GROQ_API_KEY"] = st.secrets["GROQ_API_KEY"]
-except Exception:
-    pass
+def groq_key() -> str | None:
+    """Key from .env locally, or from Streamlit Secrets when hosted. Accepts GROQ_API_KEY at the top
+    level, any-case variants, or inside a [groq] section (api_key / GROQ_API_KEY)."""
+    if os.getenv("GROQ_API_KEY"):
+        return os.getenv("GROQ_API_KEY").strip()
+    try:
+        sec = {str(k).lower(): v for k, v in st.secrets.to_dict().items()}
+    except Exception:
+        return None
+    val = sec.get("groq_api_key")
+    if isinstance(sec.get("groq"), dict):
+        g = {str(k).lower(): v for k, v in sec["groq"].items()}
+        val = val or g.get("api_key") or g.get("groq_api_key")
+    if isinstance(val, str) and val.strip():
+        os.environ["GROQ_API_KEY"] = val.strip().strip('"')
+        return os.environ["GROQ_API_KEY"]
+    return None
 
 # ------------------------------------------------------------------ look & feel
 POS, NEG, INK, MUTED, ACCENT, GRID = "#16a34a", "#dc2626", "#101828", "#667085", "#1d4ed8", "#eef0f5"
@@ -407,9 +419,13 @@ SUGGESTIONS = [
     "Which data-quality issues should I know about?",
 ]
 with chat_tab:
-    key = os.getenv("GROQ_API_KEY")
+    key = groq_key()
     if not key:
-        st.warning("Set GROQ_API_KEY in a .env file at the project root, then restart the app.")
+        st.warning("**No Groq API key found.**\n\n"
+                   "- **Hosted on Streamlit Cloud:** *Manage app → ⋮ → Settings → Secrets*, add the line below, "
+                   "click Save, then reload the page:\n\n"
+                   "  `GROQ_API_KEY = \"gsk_...\"`\n"
+                   "- **Running locally:** put `GROQ_API_KEY=gsk_...` in a `.env` file next to app.py and restart.")
     else:
         if st.session_state.assistant is None:
             from src.assistant import Assistant
