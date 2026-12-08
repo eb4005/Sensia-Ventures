@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Project: never commit supplied interview data or snapshots ---
+data/raw/
+data/incoming/
+data/snapshots/
+*.xlsx
