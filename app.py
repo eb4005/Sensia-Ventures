@@ -361,7 +361,7 @@ with dash:
         # comparison-month cells are blank when the segment is below 10k mailed in that month: show "—", not None
         for col in [f"Mailed {compare}", f"Per 1k {compare}", "Δ per 1k"]:
             show[col] = [("—" if pd.isna(v) else fmt[col].format(v)) for v in show[col]]
-        styled = (show.style.format({k: v for k, v in fmt.items() if k in show.columns and show[k].dtype != object})
+        styled = (show.style.format({k: v for k, v in fmt.items() if k in show.columns and pd.api.types.is_numeric_dtype(show[k])})
                   .background_gradient(subset=[f"Per 1k {focus}"], cmap="RdYlGn", vmin=-600, vmax=600)
                   .map(lambda v: "color:#98a2b3" if v == "—" else "", subset=[f"Mailed {compare}", f"Per 1k {compare}", "Δ per 1k"]))
         ev = st.dataframe(styled, hide_index=True, use_container_width=True, height=360, on_select="rerun",
