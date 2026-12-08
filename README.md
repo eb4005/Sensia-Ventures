@@ -1,5 +1,7 @@
 # Direct-mail campaign decision dashboard + AI assistant
 
+**Quick start:** see **[RUN_INSTRUCTIONS.md](RUN_INSTRUCTIONS.md)**.
+
 Full documentation covering architecture, metric definitions, data checks, findings and limitations is in **[DOCUMENTATION.md](DOCUMENTATION.md)**.
 
 One Streamlit app with three tabs:
